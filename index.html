@@ -1,7 +1,99 @@
-!doctype html&gt;
-html lang="en"&gt;head&gt;meta charset="utf-8"&gt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;title&gt;StoreCSV Rescue — CSV Cleaner/title&gt;meta name="description" content="Clean ecommerce CSV exports privately in your browser."&gt;style&gt;
-*{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#17251d;font:16px/1.5 system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:28px 18px 60px}.brand{font-weight:800;font-size:20px}.hero{padding:45px 0 22px}h1{font-size:clamp(36px,7vw,56px);line-height:1.05;letter-spacing:-.05em;margin:10px 0}.muted{color:#64736a}.panel{background:white;border:1px solid #dce6de;border-radius:16px;padding:22px;margin:16px 0}.drop{border:2px dashed #aac4b2;border-radius:12px;padding:28px;text-align:center;background:#fbfdfb}.btn,label{display:inline-block;background:#176b4b;color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer;margin:8px 4px}.secondary{background:#eaf4ed;color:#176b4b}input{display:none}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat{background:#f5f9f6;padding:12px;border-radius:10px}.stat b{display:block;font-size:25px}.tag{display:inline-block;background:#fff2df;color:#80551b;padding:5px 9px;border-radius:20px;margin:4px;font-size:13px}.good{background:#eaf4ed;color:#176b4b}.hidden{display:none}.tablebox{overflow:auto;max-height:330px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:9px;border-bottom:1px solid #e1e9e3;text-align:left;white-space:nowrap}th{background:#f2f7f3;position:sticky;top:0}button:disabled{opacity:.5}@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.panel{padding:15px}}
-/style&gt;/head&gt;body&gt;main class="wrap"&gt;div class="brand"&gt;🟩 StoreCSV Rescue/div&gt;header class="hero"&gt;div class="muted"&gt;FREE ECOMMERCE CSV CLEANER/div&gt;h1&gt;Rescue messy product exports./h1&gt;p class="muted"&gt;Find duplicate SKUs, missing titles and invalid prices. Preview fixes and download a cleaner CSV. Your file stays on your device./p&gt;/header&gt;section class="panel"&gt;div class="drop" id="drop"&gt;h2&gt;Drop your CSV file here/h2&gt;p class="muted"&gt;or choose a file from your device/p&gt;label for="file"&gt;Choose CSV file/label&gt;input id="file" type="file" accept=".csv,text/csv"&gt;button class="btn secondary" id="sample"&gt;Try sample data/button&gt;/div&gt;p class="muted"&gt;🔒 Privacy: all processing happens locally in your browser. No file is uploaded./p&gt;/section&gt;section class="panel hidden" id="report"&gt;h2 id="fname"&gt;CSV report/h2&gt;p class="muted" id="summary"&gt;/p&gt;div class="stats"&gt;div class="stat"&gt;b id="rows"&gt;0/b&gt;span&gt;Rows scanned/span&gt;/div&gt;div class="stat"&gt;b id="dupes"&gt;0/b&gt;span&gt;Duplicate SKUs/span&gt;/div&gt;div class="stat"&gt;b id="missing"&gt;0/b&gt;span&gt;Missing titles/span&gt;/div&gt;div class="stat"&gt;b id="invalid"&gt;0/b&gt;span&gt;Invalid prices/span&gt;/div&gt;/div&gt;div id="tags"&gt;/div&gt;h2&gt;Cleaned preview/h2&gt;p class="muted"&gt;Blank rows removed and whitespace trimmed. Original columns preserved./p&gt;div class="tablebox"&gt;table id="preview"&gt;/table&gt;/div&gt;button class="btn" id="download"&gt;Download cleaned CSV/button&gt;/section&gt;section class="panel"&gt;h2&gt;How it works/h2&gt;p&gt;1. Upload a product CSV. 2. Review common data issues. 3. Download the cleaned file./p&gt;p class="muted"&gt;Independent utility; it does not connect to your store or modify products online. Keep your original file as a backup. SKU, title and price checks work when recognizable column names are present./p&gt;/section&gt;/main&gt;script&gt;
-const $=id=>document.getElementById(id);let output=[],outName='cleaned.csv';function parse(s){let a=[],r=[],v='',q=false;for(let i=0;is.length;i++){let c=s[i];if(q){if(c==='"'&&s[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"'&&!v)q=true;else if(c===','){r.push(v);v=''}else if(c==='\n'){r.push(v.replace(/\r$/,''));a.push(r);r=[];v=''}else v+=c}if(v||r.length){r.push(v.replace(/\r$/,''));a.push(r)}return a}function esc(s){return String(s??'').replace(/[&gt;"']/g,c=>({'&':'&amp;','':'','&gt;':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function csv(s){s=String(s??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}function run(s,n){let a=parse(s.replace(/^\uFEFF/,''));if(a.length2)throw Error('No product rows found.');let h=a[0].map(x=&gt;x.trim()),k=h.map(x=&gt;x.toLowerCase().replace(/[^a-z0-9]/g,'')),si=k.findIndex(x=&gt;['sku','variantsku','productsku'].includes(x)),ti=k.findIndex(x=&gt;['title','producttitle','name','productname'].includes(x)),pi=k.findIndex(x=&gt;['price','variantprice','productprice'].includes(x));let rs=a.slice(1).filter(r=&gt;r.some(x=&gt;String(x??'').trim())).map(r=&gt;h.map((_,i)=&gt;String(r[i]??'').trim()));let seen=new Set(),d=0,m=0,b=0;rs.forEach(r=&gt;{if(si&gt;=0&amp;&amp;r[si]){let z=r[si].toLowerCase();if(seen.has(z))d++;seen.add(z)}if(ti&gt;=0&amp;!r[ti])m++;if(pi&gt;=0&amp;&amp;r[pi]&amp;&amp;(!Number.isFinite(Number(r[pi].replace(/[$,\s]/g,'')))||Number(r[pi].replace(/[$,\s]/g,''))0))b++});output=[h,...rs];outName=(n||'products.csv').replace(/\.csv$/i,'')+'-cleaned.csv';$('fname').textContent=n||'CSV report';$('summary').textContent=rs.length+' products · '+h.length+' columns';$('rows').textContent=rs.length;$('dupes').textContent=d;$('missing').textContent=m;$('invalid').textContent=b;let tags=[si0?'SKU column not found':d?d+' duplicate SKU entries':'No duplicate SKUs',ti0?'Title column not found':m?m+' missing titles':'No missing titles',pi0?'Price column not found':b?b+' invalid prices':'Prices look valid'];$('tags').innerHTML=tags.map(t=&gt;'span class="tag '+(t.startsWith('No ')?'good':'')+'">'+esc(t)+'/span&gt;').join('');$('preview').innerHTML=output.slice(0,11).map((r,i)=&gt;'tr&gt;'+r.map(c=&gt;i?'td&gt;'+esc(c)+'/td&gt;':'th&gt;'+esc(c)+'/th&gt;').join('')+'/tr&gt;').join('');$('report').classList.remove('hidden');$('report').scrollIntoView({behavior:'smooth'})}async function load(f){if(!f)return;if(!f.name.toLowerCase().endsWith('.csv')){alert('Please choose a CSV file.');return}try{run(await f.text(),f.name)}catch(e){alert(e.message)}}$('file').onchange=e=&gt;load(e.target.files[0]);$('sample').onclick=()=>run('SKU,Title,Price,Category\nTS-101,Cotton T-Shirt,19.99,Clothing\nTS-102,Hoodie,39.00,Clothing\nTS-101,Duplicate T-Shirt,19.99,Clothing\nTS-103,,12.50,Accessories\nTS-104,Canvas Bag,not-a-price,Bags\n,,,,\nTS-105,Water Bottle,0,Accessories','sample-products.csv');$('download').onclick=()=>{let blob=new Blob(['\uFEFF'+output.map(r=&gt;r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=outName;a.click();URL.revokeObjectURL(u)};['dragover','dragenter'].forEach(e=&gt;$('drop').addEventListener(e,x=&gt;{x.preventDefault()}));$('drop').ondrop=e=&gt;{e.preventDefault();load(e.dataTransfer.files[0])};
-/script&gt;/body&gt;/html&gt;
-  
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoreCSV Rescue — CSV Cleaner</title>
+<meta name="description" content="Clean ecommerce product CSV exports privately in your browser.">
+<style>
+:root{color-scheme:light;--ink:#17251d;--muted:#68766d;--green:#176b4b;--line:#dce6de;--paper:#fff;--bg:#f3f7f4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:940px;margin:auto;padding:26px 18px 64px}.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}.hero{padding:52px 0 26px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--green)}h1{font-size:clamp(36px,7vw,58px);line-height:1.04;letter-spacing:-.055em;margin:12px 0 16px;max-width:720px}.muted{color:var(--muted)}.hero p{max-width:650px;font-size:18px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0;box-shadow:0 8px 28px #183d2510}.drop{border:2px dashed #a9c5b2;border-radius:14px;padding:34px 18px;text-align:center;background:#fbfdfb}.drop.over{background:#edf7ef;border-color:var(--green)}.drop h2{margin:0 0 5px}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.btn,.file-label{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:12px 17px;font:700 14px system-ui;cursor:pointer;background:var(--green);color:white}.btn.secondary{background:#eaf4ed;color:var(--green)}.btn:disabled{opacity:.5;cursor:not-allowed}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.privacy{font-size:13px;margin:14px 2px 0}.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.stat{background:#f3f8f4;padding:14px;border-radius:12px}.stat b{display:block;font-size:27px;line-height:1.2}.stat span{font-size:13px;color:var(--muted)}.tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.tag{background:#fff3df;color:#80551b;padding:6px 10px;border-radius:30px;font-size:13px}.tag.good{background:#eaf4ed;color:var(--green)}.tablebox{overflow:auto;max-height:350px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:10px 12px;border-bottom:1px solid #e5ece6;text-align:left;white-space:nowrap}th{background:#f2f7f3;position:sticky;top:0}h2{letter-spacing:-.025em}.footer{font-size:13px;color:var(--muted);padding:10px 2px}@media(max-width:620px){.wrap{padding:20px 14px 48px}.hero{padding:38px 0 18px}.panel{padding:16px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">🟩 StoreCSV Rescue</div>
+  <header class="hero">
+    <div class="eyebrow">FREE ECOMMERCE CSV CLEANER</div>
+    <h1>Rescue messy product exports.</h1>
+    <p class="muted">Find duplicate SKUs, missing product titles and invalid prices. Preview a cleaner file and download it in seconds. Your data stays on your device.</p>
+  </header>
+  <section class="panel">
+    <div class="drop" id="drop">
+      <h2>Drop your CSV file here</h2>
+      <p class="muted">or choose a file from your device</p>
+      <div class="actions">
+        <label class="file-label" for="file">Choose CSV file</label>
+        <input id="file" type="file" accept=".csv,text/csv">
+        <button class="btn secondary" id="sample" type="button">Try sample data</button>
+      </div>
+    </div>
+    <p class="privacy muted">🔒 Privacy: processing happens locally in your browser. No file is uploaded.</p>
+  </section>
+  <section class="panel hidden" id="report">
+    <h2 id="fname">CSV report</h2><p class="muted" id="summary"></p>
+    <div class="stats">
+      <div class="stat"><b id="rows">0</b><span>Rows scanned</span></div>
+      <div class="stat"><b id="dupes">0</b><span>Duplicate SKUs</span></div>
+      <div class="stat"><b id="missing">0</b><span>Missing titles</span></div>
+      <div class="stat"><b id="invalid">0</b><span>Invalid prices</span></div>
+    </div>
+    <div class="tags" id="tags"></div>
+    <h2>Cleaned preview</h2><p class="muted">Blank rows removed and whitespace trimmed. Original columns preserved.</p>
+    <div class="tablebox"><table id="preview"></table></div>
+    <div class="actions"><button class="btn" id="download" type="button">Download cleaned CSV</button></div>
+  </section>
+  <section class="panel">
+    <h2>How it works</h2><p>1. Upload a product CSV. 2. Review common data issues. 3. Download the cleaned file.</p>
+    <p class="muted">This independent utility does not connect to your store or modify products online. Keep your original file as a backup. SKU, title and price checks work when recognizable column names are present.</p>
+  </section>
+  <p class="footer">StoreCSV Rescue · Free browser-based utility</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let output = [], outName = 'cleaned.csv';
+function parseCSV(text){
+  const rows=[]; let row=[], value='', quoted=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){if(c==='"'&&text[i+1]==='"'){value+='"';i++;}else if(c==='"'){quoted=false;}else{value+=c;}}
+    else if(c==='"'&&value===''){quoted=true;}
+    else if(c===','){row.push(value);value='';}
+    else if(c==='\n'){row.push(value.replace(/\r$/,''));rows.push(row);row=[];value='';}
+    else{value+=c;}
+  }
+  if(value!==''||row.length){row.push(value.replace(/\r$/,''));rows.push(row);}
+  return rows;
+}
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function csvCell(value){const s=String(value??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function runCSV(source,name){
+  const data=parseCSV(source.replace(/^\uFEFF/,''));
+  if(data.length<2)throw new Error('No product rows found in this CSV.');
+  const headers=data[0].map(v=>v.trim());
+  const keys=headers.map(v=>v.toLowerCase().replace(/[^a-z0-9]/g,''));
+  const sku=keys.findIndex(v=>['sku','variantsku','productsku'].includes(v));
+  const title=keys.findIndex(v=>['title','producttitle','name','productname'].includes(v));
+  const price=keys.findIndex(v=>['price','variantprice','productprice'].includes(v));
+  const rows=data.slice(1).filter(r=>r.some(v=>String(v??'').trim()!=='')).map(r=>headers.map((_,i)=>String(r[i]??'').trim()));
+  const seen=new Set();let duplicates=0,missing=0,invalid=0;
+  rows.forEach(r=>{
+    if(sku>=0&&r[sku]){const key=r[sku].toLowerCase();if(seen.has(key))duplicates++;seen.add(key);}
+    if(title>=0&&!r[title])missing++;
+    if(price>=0&&r[price]){const n=Number(r[price].replace(/[$,\s]/g,''));if(!Number.isFinite(n)||n<0)invalid++;}
+  });
+  output=[headers,...rows];outName=(name||'products.csv').replace(/\.csv$/i,'')+'-cleaned.csv';
+  $('fname').textContent=name||'CSV report';$('summary').textContent=rows.length+' products · '+headers.length+' columns';
+  $('rows').textContent=rows.length;$('dupes').textContent=duplicates;$('missing').textContent=missing;$('invalid').textContent=invalid;
+  const messages=[sku<0?'SKU column not found':duplicates?duplicates+' duplicate SKU entries':'No duplicate SKUs',title<0?'Title column not found':missing?missing+' missing titles':'No missing titles',price<0?'Price column not found':invalid?invalid+' invalid prices':'Prices look valid'];
+  $('tags').innerHTML=messages.map(m=>'<span class="tag '+(m.startsWith('No ')?'good':'')+'">'+escapeHTML(m)+'</span>').join('');
+  $('preview').innerHTML=output.slice(0,11).map((r,i)=>'<tr>'+r.map(cell=>i?'<td>'+escapeHTML(cell)+'</td>':'<th>'+escapeHTML(cell)+'</th>').join('')+'</tr>').join('');
+  $('report').classList.remove('hidden');$('report').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function loadFile(file){if(!file)return;if(!file.name.toLowerCase().endsWith('.csv')){alert('Please choose a CSV file.');return;}try{runCSV(await file.text(),file.name);}catch(err){alert(err.message);}}
+$('file').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('sample').addEventListener('click',()=>runCSV('SKU,Title,Price,Category\nTS-101,Cotton T-Shirt,19.99,Clothing\nTS-102,Hoodie,39.00,Clothing\nTS-101,Duplicate T-Shirt,19.99,Clothing\nTS-103,,12.50,Accessories\nTS-104,Canvas Bag,not-a-price,Bags\n,,,,\nTS-105,Water Bottle,0,Accessories','sample-products.csv'));
+$('download').addEventListener('click',()=>{const blob=new Blob(['\uFEFF'+output.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=outName;a.click();URL.revokeObjectURL(url);});
+const drop=$('drop');['dragenter','dragover'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('over');}));['dragleave','drop'].forEach(type=>drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('over');}));drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+</script>
+</body>
+</html>
